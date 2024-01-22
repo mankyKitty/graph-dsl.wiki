@@ -26,7 +26,7 @@ All scoring functions operate on a deep clone of the graph, so that the existing
 
 To build the .NET project used for this library/program, you can either open it in Visual Studio, or use ```dotnet``` on the command line. This repository is built using .NET 6.0.
 
-If using the latter method, use the command ```dotnet build``` in the repository's main directory. After successfully building the project, ```dotnet test``` can be used to run the unit tests for loading in data and navigating a graph with the zipper, or ```dotnet run``` for starting the basic server (detailed further below). The unit tests also include console output, so ```--logger "console;verbosity=detailed"``` can be added to the test command if you wish. 
+If using the latter method, use the command ```dotnet build``` in the repository's main directory. After successfully building the project, ```dotnet test``` can be used to run the unit tests for loading in data and navigating a graph with the zipper, or ```dotnet run``` for starting the basic server (detailed further below). The unit tests also include console output, so ```--logger "console;verbosity=detailed"``` can be added to the test command if you wish.
 
 The following symbols can be set in the project file before building:
 
@@ -46,13 +46,101 @@ The valid routes for the included server are listed below. All routes that retur
 - ```/move```: (POST) Moves the zipper cursor depending on the JSON sent as request data. Possible commands and the required data are shown in the Commands section.
 - ```/getLocation```: (GET) Returns the vertex that is the current zipper cursor.
 - ```/getDestinations```: (GET) Returns all of the edges that are connected to the current zipper cursor.
-- ```/getGraph```: (GET) Returns the current zipper cursor as well as all incoming and outgoing edges from that vertex.
+- ```/getCursorSurrounds```: (GET) Returns the current zipper cursor as well as all incoming and outgoing edges from that vertex.
 - ```/getMetadata```: (GET) Returns the metadata associated with the current graph. The server has to generate this or load it separately to the actual graph, as the graph only contains tags and IDs for each vertex, and a tag and score for the edges.
 - ```/getVertices```: (GET) Returns all vertices in the graph.
 - ```/getEdges```: (GET) Returns all edges in the graph.
+- ```/getGraph```: (GET) Returns all vertices and edgese in the graph.
 
-## Commands
-Below are a list of commands that can be used with the move route. While these are formatted for curl (for both Linux and Windows), they can also be used in an external program as long as the correct URL is used and the required data is sent. 
+## GET commands
+Below are a list of routes that can be used with a GET request to retrieve information of the graph being explored using the zipper.
+
+### Current cursor location
+Returns a JSON object of the current vertex cursor.
+
+#### Linux example:
+```
+$curl -X GET -vvv http://localhost:8080/getLocation
+```
+#### Windows example:
+```
+curl -X GET -vvv http://localhost:8080/getLocation
+```
+
+### Possible destinations from the current cursor
+Returns a JSON array of objects of the current cursor's outgoing edges.
+
+#### Linux example:
+```
+$curl -X GET -vvv http://localhost:8080/getDestinations
+```
+#### Windows example:
+```
+curl -X GET -vvv http://localhost:8080/getDestinations
+```
+
+### Current cursor surrounds
+Returns a JSON object of the current vertex cursor, an array of ingoing and outgoing edges to that vertex, an array of the visited vertices in the history, and the current history index.
+
+#### Linux example:
+```
+$curl -X GET -vvv http://localhost:8080/getCursorSurrounds
+```
+#### Windows example:
+```
+curl -X GET -vvv http://localhost:8080/getCursorSurrounds
+```
+
+### Graph metadata
+Returns a JSON array of objects of the metadata of the graph.
+
+#### Linux example:
+```
+$curl -X GET -vvv http://localhost:8080/getMetadata
+```
+#### Windows example:
+```
+curl -X GET -vvv http://localhost:8080/getMetadata
+```
+
+### Graph vertices
+Returns a JSON array of objects of all the vertices in the graph.
+
+#### Linux example:
+```
+$curl -X GET -vvv http://localhost:8080/getVertices
+```
+#### Windows example:
+```
+curl -X GET -vvv http://localhost:8080/getVertices
+```
+
+### Graph edges
+Returns a JSON array of objects of all the edges in the graph.
+
+#### Linux example:
+```
+$curl -X GET -vvv http://localhost:8080/getEdges
+```
+#### Windows example:
+```
+curl -X GET -vvv http://localhost:8080/getEdges
+```
+
+### Graph vertices and edges
+Returns a JSON object with an array of all the vertices in the graph, and all the edges in the graph.
+
+#### Linux example:
+```
+$curl -X GET -vvv http://localhost:8080/getGraph
+```
+#### Windows example:
+```
+curl -X GET -vvv http://localhost:8080/getGraph
+```
+
+## Move route POST commands
+Below are a list of commands that can be used with the move route using a POST request. While these are formatted for curl (for both Linux and Windows), they can also be used in an external program as long as the correct URL is used and the required data is sent.
 
 ### ToVertex
 Moves to the specified vertex if it's connected to the current location of the zipper.
@@ -67,8 +155,25 @@ $ curl -X POST -vvv --data '{"moveOp":"ToVertex","moveInputs":{"Tag":"one","Valu
 ```
 #### Windows example:
 ```
-curl -X POST -vvv --data {\"moveOp\":\"ToVertex\",\"moveInputs\":{\"Tag\":\"one\",\"Value\":1}} http://localhost:8080/
+curl -X POST -vvv --data {\"moveOp\":\"ToVertex\",\"moveInputs\":{\"Tag\":\"one\",\"Value\":1}} http://localhost:8080/move
 ```
+
+### ForceToVertex
+Moves to the specified vertex, regardless of whether the vertex is connected to the current location of the zipper.
+
+#### Required move input:
+- Object containing the following properties:
+	- Tag: string value representing the tag of the vertex.
+	- Value: integer value representing the value of the vertex.
+#### Linux example:
+```
+$ curl -X POST -vvv --data '{"moveOp":"ToVertex","moveInputs":{"Tag":"one","Value":1}}' http://localhost:8080/move
+```
+#### Windows example:
+```
+curl -X POST -vvv --data {\"moveOp\":\"ToVertex\",\"moveInputs\":{\"Tag\":\"one\",\"Value\":1}} http://localhost:8080/move
+```
+
 ### Back
 Moves to the previous position in the zipper's history, if not at the start of the history. History after this point is not removed until a new command is sent (while the zipper is not at the end of the history).
 
@@ -82,6 +187,63 @@ $ curl -X POST -vvv --data '{"moveOp":"Back","moveInputs":[]}' http://localhost:
 ```
 curl -X POST -vvv --data {\"moveOp\":\"Back\",\"moveInputs\":[]} http://localhost:8080/move
 ```
+
+### Forward
+Moves to the next position in the zipper's history, if not at the end of the history.
+
+#### Required move input:
+- An empty array.
+#### Linux example:
+```
+$ curl -X POST -vvv --data '{"moveOp":"Forward","moveInputs":[]}' http://localhost:8080/move
+```
+#### Windows example:
+```
+curl -X POST -vvv --data {\"moveOp\":\"Forward\",\"moveInputs\":[]} http://localhost:8080/move
+```
+
+### GoToHistory
+Moves to the specified index in the zipper's history, if it exists. The beginning of the history is index 0.
+
+#### Required move input:
+- Integer value representing the index in the history.
+#### Linux example:
+```
+$ curl -X POST -vvv --data '{"moveOp":"GoToHistory","moveInputs":0}' http://localhost:8080/move
+```
+#### Windows example:
+```
+curl -X POST -vvv --data {\"moveOp\":\"GoToHistory\",\"moveInputs\":0} http://localhost:8080/move
+```
+
+### NextMostConnected
+Moves to the vertex connected to the current location of the zipper that has the most outgoing connections. Whether or not the vertex must not be in the history yet can be specified.
+
+#### Required move input:
+- Boolean value representing whether to restrict the movement to unvisited vertices.
+#### Linux example:
+```
+$ curl -X POST -vvv --data '{"moveOp":"NextMostConnected","moveInputs":true}' http://localhost:8080/move
+```
+#### Windows example:
+```
+curl -X POST -vvv --data {\"moveOp\":\"NextMostConnected\",\"moveInputs\":true} http://localhost:8080/move
+```
+
+### NextHighestScore
+Moves along the outgoing edge connected to the current zipper location that has the highest score value. Whether or not the vertex must not be in the history yet can be specified.
+
+#### Required move input:
+- Boolean value representing whether to restrict the movement to unvisited vertices.
+#### Linux example:
+```
+$ curl -X POST -vvv --data '{"moveOp":"NextHighestScore","moveInputs":true}' http://localhost:8080/move
+```
+#### Windows example:
+```
+curl -X POST -vvv --data {\"moveOp\":\"NextHighestScore\",\"moveInputs\":true} http://localhost:8080/move
+```
+
 ### MetadataSearch
 Moves to the first vertex connected to the current location of the zipper whose metadata meets the specified condition.
 
@@ -97,6 +259,7 @@ $ curl -X POST -vvv --data '{"moveOp":"MetadataSearch","moveInputs":{"Property":
 ```
 curl -X POST -vvv --data {\"moveOp\":\"MetadataSearch\",\"moveInputs\":{\"Property\":\"Synonyms\",\"Value\":\"child\"}} http://localhost:8080/move
 ```
+
 ### MetadataSearchMulti (AND)
 Moves to the first vertex connected to the current location of the zipper whose metadata meets all of the specified conditions.
 
@@ -114,6 +277,7 @@ $ curl -X POST -vvv --data '{"moveOp":"MetadataSearchMulti","moveInputs":{"Opera
 ```
 curl -X POST -vvv --data {\"moveOp\":\"MetadataSearchMulti\",\"moveInputs\":{\"Operation\":\"AND\",\"Queries\":[{\"Property\":\"Synonyms\",\"Value\":\"child\"},{\"Property\":\"Name\",\"Value\":\"two\"}]}} http://localhost:8080/
 ```
+
 ### MetadataSearchMulti (OR)
 Moves to the first vertex connected to the current location of the zipper whose metadata meets at least one of the specified conditions.
 
@@ -131,45 +295,7 @@ $ curl -X POST -vvv --data '{"moveOp":"MetadataSearchMulti","moveInputs":{"Opera
 ```
 curl -X POST -vvv --data {\"moveOp\":\"MetadataSearchMulti\",\"moveInputs\":{\"Operation\":\"OR\",\"Queries\":[{\"Property\":\"Synonyms\",\"Value\":\"child\"},{\"Property\":\"Name\",\"Value\":\"two\"}]}} http://localhost:8080/move
 ```
-### NextMostConnected
-Moves to the vertex connected to the current location of the zipper that has the most outgoing connections. Whether or not the vertex must not be in the history yet can be specified.
 
-#### Required move input:
-- Boolean value representing whether to restrict the movement to unvisited vertices.
-#### Linux example:
-```
-$ curl -X POST -vvv --data '{"moveOp":"NextMostConnected","moveInputs":true}' http://localhost:8080/move
-```
-#### Windows example:
-```
-curl -X POST -vvv --data {\"moveOp\":\"NextMostConnected\",\"moveInputs\":true} http://localhost:8080/move
-```
-### Forward
-Moves to the next position in the zipper's history, if not at the end of the history.
-
-#### Required move input:
-- An empty array.
-#### Linux example:
-```
-$ curl -X POST -vvv --data '{"moveOp":"Forward","moveInputs":[]}' http://localhost:8080/move
-```
-#### Windows example:
-```
-curl -X POST -vvv --data {\"moveOp\":\"Forward\",\"moveInputs\":[]} http://localhost:8080/move
-```
-### GoToHistory
-Moves to the specified index in the zipper's history, if it exists. The beginning of the history is index 0.
-
-#### Required move input:
-- Integer value representing the index in the history.
-#### Linux example:
-```
-$ curl -X POST -vvv --data '{"moveOp":"GoToHistory","moveInputs":0}' http://localhost:8080/move
-```
-#### Windows example:
-```
-curl -X POST -vvv --data {\"moveOp\":\"GoToHistory\",\"moveInputs\":0} http://localhost:8080/move
-```
 ### NextHighestQueryScore
 Moves along the outgoing edge connected to the current zipper location that has the highest score value, using a weighted score calculated using the specified metadata condition, with a vertex that has not yet been visted in the history.
 
@@ -184,19 +310,6 @@ $ curl -X POST -vvv --data '{"moveOp":"NextHighestQueryScore","moveInputs":{"Pro
 #### Windows example:
 ```
 curl -X POST -vvv --data {\"moveOp\":\"NextHighestQueryScore\",\"moveInputs\":{\"Property\":\"Synonyms\",\"Value\":\"child\"}} http://localhost:8080/move
-```
-### NextHighestScore
-Moves along the outgoing edge connected to the current zipper location that has the highest score value. Whether or not the vertex must not be in the history yet can be specified.
-
-#### Required move input:
-- Boolean value representing whether to restrict the movement to unvisited vertices.
-#### Linux example:
-```
-$ curl -X POST -vvv --data '{"moveOp":"NextHighestScore","moveInputs":true}' http://localhost:8080/move
-```
-#### Windows example:
-```
-curl -X POST -vvv --data {\"moveOp\":\"NextHighestScore\",\"moveInputs\":true} http://localhost:8080/move
 ```
 
 [^1]: [Wikipedia article on transcriptional regulation](https://en.wikipedia.org/wiki/Transcriptional_regulation)
