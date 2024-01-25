@@ -58,11 +58,11 @@ Below are a list of routes that can be used with a GET request to retrieve infor
 ### Current cursor location
 Returns a JSON object of the current vertex cursor.
 
-#### Linux example:
+#### Linux:
 ```
 $curl -X GET -vvv http://localhost:8080/getLocation
 ```
-#### Windows example:
+#### Windows:
 ```
 curl -X GET -vvv http://localhost:8080/getLocation
 ```
@@ -70,11 +70,11 @@ curl -X GET -vvv http://localhost:8080/getLocation
 ### Possible destinations from the current cursor
 Returns a JSON array of objects of the current cursor's outgoing edges.
 
-#### Linux example:
+#### Linux:
 ```
 $curl -X GET -vvv http://localhost:8080/getDestinations
 ```
-#### Windows example:
+#### Windows:
 ```
 curl -X GET -vvv http://localhost:8080/getDestinations
 ```
@@ -82,11 +82,11 @@ curl -X GET -vvv http://localhost:8080/getDestinations
 ### Current cursor surrounds
 Returns a JSON object of the current vertex cursor, an array of ingoing and outgoing edges to that vertex, an array of the visited vertices in the history, and the current history index.
 
-#### Linux example:
+#### Linux:
 ```
 $curl -X GET -vvv http://localhost:8080/getCursorSurrounds
 ```
-#### Windows example:
+#### Windows:
 ```
 curl -X GET -vvv http://localhost:8080/getCursorSurrounds
 ```
@@ -94,11 +94,11 @@ curl -X GET -vvv http://localhost:8080/getCursorSurrounds
 ### Graph metadata
 Returns a JSON array of objects of the metadata of the graph.
 
-#### Linux example:
+#### Linux:
 ```
 $curl -X GET -vvv http://localhost:8080/getMetadata
 ```
-#### Windows example:
+#### Windows:
 ```
 curl -X GET -vvv http://localhost:8080/getMetadata
 ```
@@ -106,11 +106,11 @@ curl -X GET -vvv http://localhost:8080/getMetadata
 ### Graph vertices
 Returns a JSON array of objects of all the vertices in the graph.
 
-#### Linux example:
+#### Linux:
 ```
 $curl -X GET -vvv http://localhost:8080/getVertices
 ```
-#### Windows example:
+#### Windows:
 ```
 curl -X GET -vvv http://localhost:8080/getVertices
 ```
@@ -118,11 +118,11 @@ curl -X GET -vvv http://localhost:8080/getVertices
 ### Graph edges
 Returns a JSON array of objects of all the edges in the graph.
 
-#### Linux example:
+#### Linux:
 ```
 $curl -X GET -vvv http://localhost:8080/getEdges
 ```
-#### Windows example:
+#### Windows:
 ```
 curl -X GET -vvv http://localhost:8080/getEdges
 ```
@@ -130,11 +130,11 @@ curl -X GET -vvv http://localhost:8080/getEdges
 ### Graph vertices and edges
 Returns a JSON object with an array of all the vertices in the graph, and all the edges in the graph.
 
-#### Linux example:
+#### Linux:
 ```
 $curl -X GET -vvv http://localhost:8080/getGraph
 ```
-#### Windows example:
+#### Windows:
 ```
 curl -X GET -vvv http://localhost:8080/getGraph
 ```
@@ -149,11 +149,11 @@ Moves to the specified vertex if it's connected to the current location of the z
 - Object containing the following properties:
 	- Tag: string value representing the tag of the vertex.
 	- Value: integer value representing the value of the vertex.
-#### Linux example:
+#### Linux (example):
 ```
 $ curl -X POST -vvv --data '{"moveOp":"ToVertex","moveInputs":{"Tag":"one","Value":1}}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows (example):
 ```
 curl -X POST -vvv --data {\"moveOp\":\"ToVertex\",\"moveInputs\":{\"Tag\":\"one\",\"Value\":1}} http://localhost:8080/move
 ```
@@ -165,13 +165,13 @@ Moves to the specified vertex, regardless of whether the vertex is connected to 
 - Object containing the following properties:
 	- Tag: string value representing the tag of the vertex.
 	- Value: integer value representing the value of the vertex.
-#### Linux example:
+#### Linux (example):
 ```
-$ curl -X POST -vvv --data '{"moveOp":"ToVertex","moveInputs":{"Tag":"one","Value":1}}' http://localhost:8080/move
+$ curl -X POST -vvv --data '{"moveOp":"ForceToVertex","moveInputs":{"Tag":"one","Value":1}}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows (example):
 ```
-curl -X POST -vvv --data {\"moveOp\":\"ToVertex\",\"moveInputs\":{\"Tag\":\"one\",\"Value\":1}} http://localhost:8080/move
+curl -X POST -vvv --data {\"moveOp\":\"ForceToVertex\",\"moveInputs\":{\"Tag\":\"one\",\"Value\":1}} http://localhost:8080/move
 ```
 
 ### Back
@@ -179,11 +179,11 @@ Moves to the previous position in the zipper's history, if not at the start of t
 
 #### Required move input:
 - An empty array.
-#### Linux example:
+#### Linux:
 ```
 $ curl -X POST -vvv --data '{"moveOp":"Back","moveInputs":[]}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows:
 ```
 curl -X POST -vvv --data {\"moveOp\":\"Back\",\"moveInputs\":[]} http://localhost:8080/move
 ```
@@ -193,11 +193,11 @@ Moves to the next position in the zipper's history, if not at the end of the his
 
 #### Required move input:
 - An empty array.
-#### Linux example:
+#### Linux:
 ```
 $ curl -X POST -vvv --data '{"moveOp":"Forward","moveInputs":[]}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows:
 ```
 curl -X POST -vvv --data {\"moveOp\":\"Forward\",\"moveInputs\":[]} http://localhost:8080/move
 ```
@@ -207,11 +207,11 @@ Moves to the specified index in the zipper's history, if it exists. The beginnin
 
 #### Required move input:
 - Integer value representing the index in the history.
-#### Linux example:
+#### Linux (example):
 ```
 $ curl -X POST -vvv --data '{"moveOp":"GoToHistory","moveInputs":0}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows (example):
 ```
 curl -X POST -vvv --data {\"moveOp\":\"GoToHistory\",\"moveInputs\":0} http://localhost:8080/move
 ```
@@ -221,11 +221,11 @@ Moves to the vertex connected to the current location of the zipper that has the
 
 #### Required move input:
 - Boolean value representing whether to restrict the movement to unvisited vertices.
-#### Linux example:
+#### Linux (example):
 ```
 $ curl -X POST -vvv --data '{"moveOp":"NextMostConnected","moveInputs":true}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows (example):
 ```
 curl -X POST -vvv --data {\"moveOp\":\"NextMostConnected\",\"moveInputs\":true} http://localhost:8080/move
 ```
@@ -235,11 +235,11 @@ Moves along the outgoing edge connected to the current zipper location that has 
 
 #### Required move input:
 - Boolean value representing whether to restrict the movement to unvisited vertices.
-#### Linux example:
+#### Linux (example):
 ```
 $ curl -X POST -vvv --data '{"moveOp":"NextHighestScore","moveInputs":true}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows (example):
 ```
 curl -X POST -vvv --data {\"moveOp\":\"NextHighestScore\",\"moveInputs\":true} http://localhost:8080/move
 ```
@@ -251,11 +251,11 @@ Moves to the first vertex connected to the current location of the zipper whose 
 - Object containing the following properties:
 	- Property: string value representing the property of the metadata to match against.
 	- Value: string value representing the term to find in the specified metadata property (is not case sensitive).
-#### Linux example:
+#### Linux (example):
 ```
 $ curl -X POST -vvv --data '{"moveOp":"MetadataSearch","moveInputs":{"Property":"Synonyms","Value":"child"}}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows (example):
 ```
 curl -X POST -vvv --data {\"moveOp\":\"MetadataSearch\",\"moveInputs\":{\"Property\":\"Synonyms\",\"Value\":\"child\"}} http://localhost:8080/move
 ```
@@ -269,11 +269,11 @@ Moves to the first vertex connected to the current location of the zipper whose 
 	- Queries: An array of objects consisting of the following properties:
 		- Property: string value representing the property of the metadata to match against.
 		- Value: string value representing the term to find in the specified metadata property (is not case sensitive).
-#### Linux example:
+#### Linux (example):
 ```
 $ curl -X POST -vvv --data '{"moveOp":"MetadataSearchMulti","moveInputs":{"Operation":"AND","Queries":[{"Property":"Synonyms","Value":"child"},{"Property":"Name","Value":"two"}]}}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows (example):
 ```
 curl -X POST -vvv --data {\"moveOp\":\"MetadataSearchMulti\",\"moveInputs\":{\"Operation\":\"AND\",\"Queries\":[{\"Property\":\"Synonyms\",\"Value\":\"child\"},{\"Property\":\"Name\",\"Value\":\"two\"}]}} http://localhost:8080/
 ```
@@ -287,11 +287,11 @@ Moves to the first vertex connected to the current location of the zipper whose 
 	- Queries: An array of objects consisting of the following properties:
 		- Property: string value representing the property of the metadata to match against.
 		- Value: string value representing the term to find in the specified metadata property (is not case sensitive).
-#### Linux example:
+#### Linux (example):
 ```
 $ curl -X POST -vvv --data '{"moveOp":"MetadataSearchMulti","moveInputs":{"Operation":"OR","Queries":[{"Property":"Synonyms","Value":"child"},{"Property":"Name","Value":"two"}]}}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows (example):
 ```
 curl -X POST -vvv --data {\"moveOp\":\"MetadataSearchMulti\",\"moveInputs\":{\"Operation\":\"OR\",\"Queries\":[{\"Property\":\"Synonyms\",\"Value\":\"child\"},{\"Property\":\"Name\",\"Value\":\"two\"}]}} http://localhost:8080/move
 ```
@@ -303,11 +303,11 @@ Moves along the outgoing edge connected to the current zipper location that has 
 - Object containing the following properties:
 	- Property: string value representing the property of the metadata to match against.
 	- Value: string value representing the term to find in the specified metadata property (is not case sensitive).
-#### Linux example:
+#### Linux (example):
 ```
 $ curl -X POST -vvv --data '{"moveOp":"NextHighestQueryScore","moveInputs":{"Property":"Synonyms","Value":"child"}}' http://localhost:8080/move
 ```
-#### Windows example:
+#### Windows (example):
 ```
 curl -X POST -vvv --data {\"moveOp\":\"NextHighestQueryScore\",\"moveInputs\":{\"Property\":\"Synonyms\",\"Value\":\"child\"}} http://localhost:8080/move
 ```
