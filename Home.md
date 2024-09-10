@@ -18,15 +18,15 @@ Since a graph is required to use the zipper, Graph-DSL also includes functions t
 ## Scoring algorithms
 To assist the user in navigating the network, as well as exploring automated navigation, there are several functions available to set edge scores. Some of these use a weighted scoring that considers verticies further away than the target vertex on that edge, up to (by default in the code) four steps away. This can allow, for example, scoring an edge highly because a large number of connections appears several steps past the initial target vertex.
 
-Currently, this is available for scoring based on the number of outgoing connections of each vertex, and the number of times a given metadata condition is met on the vertices. Currently, functions that use depth first search (using a custom recursive function) and breadth first search (using QuikGraph's algorithm functions) are available[^8].
+Currently, this is available for scoring based on the number of outgoing connections of each vertex, and the number of times a given metadata condition is met on the vertices. These scores can be calculated using either depth first search (using a custom recursive function) and breadth first search (using QuikGraph's algorithm functions)[^8] to traverse the graph's connections.
 
 All scoring functions operate on a deep clone of the graph, so that the existing scores on the graph are not overwritten if the new score is only needed temporarily.
 
 # Building
 
-To build the .NET project used for this library/program, you can either open it in Visual Studio, or use ```dotnet``` on the command line. This repository is built using .NET 6.0.
+To build the .NET project used for this library/program, you can either open it in Visual Studio, or use `dotnet` on the command line. This repository is built using .NET 6.0. If you do not already have it, you can install it by downloading [an installer for Windows](https://dotnet.microsoft.com/en-us/download/dotnet/6.0), or by using [a script for Linux](https://learn.microsoft.com/en-us/dotnet/core/install/linux-scripted-manual).
 
-If using the latter method, use the command ```dotnet build``` in the repository's main directory. After successfully building the project, ```dotnet test``` can be used to run the unit tests for loading in data and navigating a graph with the zipper, or ```dotnet run``` for starting the basic server (detailed further below). The unit tests also include console output, so ```--logger "console;verbosity=detailed"``` can be added to the test command if you wish.
+If you are building on the command line, use the command `dotnet build` in the repository's main directory. After successfully building the project, `dotnet test` can be used to run the unit tests for loading in data and navigating a graph with the zipper, or `dotnet run` for starting the basic server (detailed further below). The unit tests also include console output, so `--logger "console;verbosity=detailed"` can be added to the test command if you wish.
 
 The following symbols can be set in the project file before building:
 
@@ -38,19 +38,19 @@ The following symbols can be set in the project file before building:
 
 For an example of how Graph-DSL can be used, the repository includes a program that runs a basic [Suave](http://suave.io/) server locally on port 8080. This creates a small example graph, including metadata, which can be interacted with using curl or another application that can send HTTP commands.
 
-A basic HTML page with a visualisation is also available by opening the included NetworkVis.html file in a browser. This uses vis-network to visualise the graph on the server and allow navigation by clicking on the vertices, as well as providing access to moving backwards and forwards in the history, and showing the current history of visited vertices.
+A basic HTML page with a visualisation is also available by opening the included NetworkVis.html file in a browser. This uses [vis-network](https://visjs.github.io/vis-network/docs/network/) to visualise the graph on the server and allow navigation by clicking on the vertices, as well as providing access to moving backwards and forwards in the history, and showing the current history of visited vertices.
 
 ## Routes
 The valid routes for the included server are listed below. All routes that return data do so in JSON format.
 
-- ```/move```: (POST) Moves the zipper cursor depending on the JSON sent as request data. Possible commands and the required data are shown in the Commands section.
-- ```/getLocation```: (GET) Returns the vertex that is the current zipper cursor.
-- ```/getDestinations```: (GET) Returns all of the edges that are connected to the current zipper cursor.
-- ```/getCursorSurrounds```: (GET) Returns the current zipper cursor as well as all incoming and outgoing edges from that vertex.
-- ```/getMetadata```: (GET) Returns the metadata associated with the current graph. The server has to generate this or load it separately to the actual graph, as the graph only contains tags and IDs for each vertex, and a tag and score for the edges.
-- ```/getVertices```: (GET) Returns all vertices in the graph.
-- ```/getEdges```: (GET) Returns all edges in the graph.
-- ```/getGraph```: (GET) Returns all vertices and edgese in the graph.
+- `/move`: (POST) Moves the zipper cursor depending on the JSON sent as request data. Possible commands and the required data are shown in the Commands section.
+- `/getLocation`: (GET) Returns the vertex that is the current zipper cursor.
+- `/getDestinations`: (GET) Returns all of the edges that are connected to the current zipper cursor.
+- `/getCursorSurrounds`: (GET) Returns the current zipper cursor as well as all incoming and outgoing edges from that vertex.
+- `/getMetadata`: (GET) Returns the metadata associated with the current graph. The server has to generate this or load it separately to the actual graph, as the graph only contains tags and IDs for each vertex, and a tag and score for the edges.
+- `/getVertices`: (GET) Returns all vertices in the graph.
+- `/getEdges`: (GET) Returns all edges in the graph.
+- `/getGraph`: (GET) Returns all vertices and edgese in the graph.
 
 ## GET commands
 Below are a list of routes that can be used with a GET request to retrieve information of the graph being explored using the zipper.
